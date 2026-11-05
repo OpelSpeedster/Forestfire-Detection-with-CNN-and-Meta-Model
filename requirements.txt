@@ -1,0 +1,11 @@
+# Runtime (stdlib only — always installed)
+# (no hard runtime dependencies; server + pipeline run on bare Python 3.10+)
+
+# Vision / inference (optional but recommended — auto-detected, labelled fallbacks otherwise)
+opencv-python      # video decoding, frame ops; else image-mode only
+numpy             # array ops for preprocessing, overlays, metrics      # FireNetCNN (MobileNetV2) + Grad-CAM; else heuristic fallback
+ultralytics        # SAM segmentation; else color-prior fallback
+meta
+
+# Integrations (optional; dry-run logged when unconfigured)
+requests          # Muse Spark + Telegram HTTP (urllib fallback if absent)

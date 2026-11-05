@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireCascade AI — Forest Fire Intelligence</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand"><span class="flame">◉</span> FireCascade AI</div>
+  <div class="subtitle">forest-fire detection · explainability · intelligent alerting</div>
+  <div id="sys-status" class="pill">starting…</div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+  <button class="tab-btn" data-tab="video">Video Analysis</button>
+  <button class="tab-btn" data-tab="live">Live Monitoring</button>
+  <button class="tab-btn" data-tab="evidence">Evidence</button>
+  <button class="tab-btn" data-tab="incidents">Incidents</button>
+  <button class="tab-btn" data-tab="performance">Performance</button>
+  <button class="tab-btn" data-tab="settings">Settings</button>
+</nav>
+
+<main>
+<section id="tab-dashboard" class="tab active">
+  <div class="cards">
+    <div class="card"><h3>Total analysed</h3><p id="stat-total">–</p></div>
+    <div class="card fire"><h3>Fire events</h3><p id="stat-fire">–</p></div>
+    <div class="card smoke"><h3>Smoke events</h3><p id="stat-smoke">–</p></div>
+    <div class="card ok"><h3>Normal</h3><p id="stat-normal">–</p></div>
+  </div>
+  <div class="cards" id="status-cards"></div>
+  <div class="panel"><h2>Recent predictions</h2><ul id="recent-list" class="feed"></ul></div>
+</section>
+
+<section id="tab-video" class="tab">
+  <div class="panel">
+    <h2>Upload video (mp4 / avi / mov)</h2>
+    <input type="file" id="video-file" accept="video/*">
+    <button id="upload-btn">Analyse video</button>
+    <div class="progress"><div id="upload-bar"></div></div>
+    <div id="job-status" class="muted">No job yet.</div>
+    <video id="video-preview" controls muted playsinline></video>
+  </div>
+  <div class="panel"><h2>Event timeline</h2><ul id="event-timeline" class="feed"></ul></div>
+  <div class="panel"><h2>Frame predictions</h2>
+    <table><thead><tr><th>t (s)</th><th>class</th><th>conf</th><th>latency</th></tr></thead>
+    <tbody id="frames-body"></tbody></table>
+  </div>
+</section>
+
+<section id="tab-live" class="tab">
+  <div class="panel live-grid">
+    <div>
+      <h2>Webcam feed</h2>
+      <video id="cam-feed" autoplay muted playsinline></video>
+      <div class="row">
+        <select id="cam-select"></select>
+        <button id="cam-start">Start monitoring</button>
+        <button id="cam-stop">Stop</button>
+      </div>
+    </div>
+    <div>
+      <h2>Live classification</h2>
+      <div class="big" id="live-class">–</div>
+      <div>Confidence: <b id="live-conf">–</b></div>
+      <div>Status: <b id="live-status">idle</b></div>
+      <h2>Live events</h2><ul id="live-events" class="feed"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="tab-evidence" class="tab">
+  <div class="panel">
+    <h2>Evidence investigation</h2>
+    <select id="ev-incident-select"></select>
+    <div class="evidence-grid">
+      <figure><figcaption>Original</figcaption><img id="ev-original" alt="original frame"></figure>
+      <figure><figcaption>Grad-CAM</figcaption><img id="ev-gradcam" alt="grad-cam overlay"></figure>
+      <figure><figcaption>SAM segmentation</figcaption><img id="ev-sam" alt="sam overlay"></figure>
+    </div>
+    <h3>Muse Spark interpretation</h3>
+    <p id="ev-summary" class="muted">Select an incident.</p>
+    <div id="ev-crops" class="crops"></div>
+  </div>
+</section>
+
+<section id="tab-incidents" class="tab">
+  <div class="panel"><h2>Incident history</h2>
+    <table><thead><tr><th>ID</th><th>Type</th><th>Source</th><th>t (s)</th>
+    <th>Conf</th><th>Verify</th><th>Review</th><th>Action</th></tr></thead>
+    <tbody id="incidents-body"></tbody></table>
+  </div>
+</section>
+
+<section id="tab-performance" class="tab">
+  <div class="cards">
+    <div class="card"><h3>Accuracy</h3><p id="m-acc">–</p></div>
+    <div class="card"><h3>Precision</h3><p id="m-prec">–</p></div>
+    <div class="card"><h3>Recall</h3><p id="m-rec">–</p></div>
+    <div class="card"><h3>F1-score</h3><p id="m-f1">–</p></div>
+  </div>
+  <div class="panel"><h2>Confusion matrix</h2><pre id="conf-matrix">–</pre></div>
+  <div class="panel"><h2>Latency &amp; cost</h2><pre id="perf-latency">–</pre><pre id="perf-cost">–</pre></div>
+</section>
+
+<section id="tab-settings" class="tab">
+  <div class="panel"><h2>Model &amp; pipeline</h2>
+    <label>Fire threshold <input id="set-fire" type="number" step="0.05" min="0" max="1"></label>
+    <label>Smoke threshold <input id="set-smoke" type="number" step="0.05" min="0" max="1"></label>
+    <label>Sustained (s) <input id="set-sustain" type="number" step="0.5" min="0"></label>
+    <label>Sample every N frames <input id="set-sample" type="number" step="1" min="1"></label>
+    <button id="save-settings">Save</button> <span id="settings-msg" class="muted"></span>
+  </div>
+  <div class="panel"><h2>Integrations</h2>
+    <div id="api-muse" class="muted"></div>
+    <div id="api-telegram" class="muted"></div>
+    <button id="tg-test">Send Telegram test</button> <span id="tg-test-result" class="muted"></span>
+  </div>
+</section>
+</main>
+
+<footer>FireCascade AI · hackathon build · FireNetCNN classifies, Muse Spark reasons, humans decide</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
