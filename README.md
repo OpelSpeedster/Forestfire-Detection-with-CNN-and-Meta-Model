@@ -1,3 +1,5 @@
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/OpelSpeedster/Forestfire-Detection-with-CNN-and-Meta-Model)
+
 # FireCascade AI
 
 Forest-fire detection, visual verification and intelligent alerting — built for the
